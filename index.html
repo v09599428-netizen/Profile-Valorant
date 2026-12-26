@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VALORANT Hub</title>
+  <style>
+    :root {
+      --bg: #0c0e13;
+      --card: #151922;
+      --line: #272e3f;
+      --accent: #ff4655;
+      --ok: #2ecc71;
+      --txt: #f3f5f9;
+      --muted: #9aa4b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--txt);
+      padding: 14px;
+    }
+    .wrap { max-width: 980px; margin: auto; display: grid; gap: 12px; }
+    .nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .btn {
+      flex: 0 0 auto;
+      background: var(--card);
+      color: var(--txt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      min-height: 44px;
+    }
+    .btn.active { border-color: var(--accent); background: #29171d; }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .panel.active { display: grid; gap: 12px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 360px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 10px; text-align: right; }
+    .up { color: var(--ok); font-weight: 700; }
+    .down { color: var(--accent); font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+    .box { background: #0f131b; border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+    input, select {
+      width: 100%;
+      background: #151922;
+      color: var(--txt);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 6px;
+      font-size: 16px;
+    }
+    .callout-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: #1c2230;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .player {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: #000;
+    }
+    .player iframe { width: 100%; height: 100%; border: 0; }
+    .muted { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="nav">
+      <button class="btn active" data-tab="meta">رادار الميتا والباتشات</button>
+      <button class="btn" data-tab="eco">مدرّب التوقيت والـ Eco</button>
+      <button class="btn" data-tab="maps">خرائط الزوايا والـ Lineups</button>
+    </nav>
+
+    <section class="panel active" id="meta">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>العنصر</th><th>الحالة</th><th>ملاحظة</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Vandal / Phantom</td><td class="up">قوي</td><td>اختيار حسب المسافة والسموك.</td></tr>
+            <tr><td>Yoru / Omen</td><td class="up">مرتفع</td><td>قيمة عالية في التشتيت وإعادة التمركز.</td></tr>
+            <tr><td>Stinger</td><td class="down">ظرفي</td><td>مناسب للفورس القريب فقط.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" id="eco">
+      <div class="grid">
+        <div class="box">
+          <label class="muted">الرصيد (Credits)</label>
+          <input id="credits" type="number" inputmode="numeric" value="2900" min="0" max="9000" step="100" />
+        </div>
+        <div class="box">
+          <label class="muted">نوع الجولة</label>
+          <select id="roundType">
+            <option value="normal">عادية</option>
+            <option value="bonus">بونص</option>
+            <option value="matchpoint">حاسمة</option>
+          </select>
+        </div>
+      </div>
+      <div class="box" id="ecoResult"></div>
+    </section>
+
+    <section class="panel" id="maps">
+      <div class="nav" id="mapButtons"></div>
+      <div class="box" id="mapDetails"></div>
+      <div class="player">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/uGZwNZubo7Q"
+          title="VALORANT Reference Clip"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    document.querySelectorAll("nav.nav .btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll("nav.nav .btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+      };
+    });
+
+    const creditsEl = document.getElementById("credits");
+    const roundEl = document.getElementById("roundType");
+    const ecoResult = document.getElementById("ecoResult");
+    function calcEco() {
+      const c = Number(creditsEl.value || 0);
+      const r = roundEl.value;
+      let decision = "سيف / Eco";
+      let tip = "مهارة واحدة واحفظ للجولة الجاية.";
+      if (r === "matchpoint") {
+        decision = "أفرغ كل شيء";
+        tip = "لا تحفظ كريدت في جولة الحسم.";
+      } else if (c >= 3900) {
+        decision = "فول باي";
+        tip = "سلاح رئيسي + درع كامل + قدرات.";
+      } else if (c >= 2400 || r === "bonus") {
+        decision = "فورس / نصف شراء";
+        tip = "سلاح اقتصادي مع درع خفيف.";
+      }
+      ecoResult.innerHTML = `<strong>${decision}</strong><div class="muted" style="margin-top:6px">${tip}</div>`;
+    }
+    creditsEl.oninput = calcEco;
+    roundEl.onchange = calcEco;
+    calcEco();
+
+    const mapsData = [
+      { name: "Ascent", calls: ["A Main", "Tree", "Mid Top", "Market", "B Boat"], tip: "انتبه لفتح A مبكراً وتجنب الثبات في Mid." },
+      { name: "Haven", calls: ["A Long", "Garage", "C Long", "Window", "Mid"], tip: "السيطرة على Mid تسرّع الدوران." },
+      { name: "Bind", calls: ["Showers", "Bath", "Hookah", "TP", "Elbow"], tip: "استغل التوقيت بعد التليبورت." }
+    ];
+    let activeMap = 0;
+    function renderMaps() {
+      const btns = document.getElementById("mapButtons");
+      btns.innerHTML = "";
+      mapsData.forEach((m, i) => {
+        const b = document.createElement("button");
+        b.className = "btn" + (i === activeMap ? " active" : "");
+        b.textContent = m.name;
+        b.onclick = () => { activeMap = i; renderMaps(); };
+        btns.appendChild(b);
+      });
+      const m = mapsData[activeMap];
+      document.getElementById("mapDetails").innerHTML = `
+        <strong>${m.name}</strong>
+        <div class="callout-list" style="margin:10px 0">${m.calls.map((c) => `<span class="pill">${c}</span>`).join("")}</div>
+        <div class="muted">${m.tip}</div>
+      `;
+    }
+    renderMaps();
+  </script>
+</body>
+</html>
